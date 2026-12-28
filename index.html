@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d18">
+<title>My AI Video Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d18;color:#f5f7ff;font-family:Arial,sans-serif}
+header{padding:20px;background:#111827;border-bottom:1px solid #263247;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:19px;font-weight:bold;color:#9d8cff}
+.logo span{color:white}
+select,button,textarea{font:inherit}
+select{background:#202b40;color:white;border:1px solid #39465d;padding:10px;border-radius:9px}
+main{max-width:850px;margin:auto;padding:20px}
+h1{font-size:27px;margin-bottom:8px}
+.subtitle{color:#9caac0;line-height:1.5}
+.tabs{display:flex;gap:8px;overflow:auto;margin:25px 0}
+.tabs button{white-space:nowrap;background:#172236;color:#c4cce0;border:1px solid #293851;padding:12px 16px;border-radius:10px}
+.tabs button.active{background:#7358e8;color:white}
+.panel{background:#121c2d;border:1px solid #293851;border-radius:16px;padding:19px;margin-bottom:18px}
+label{display:block;margin:16px 0 9px;font-weight:bold}
+textarea{width:100%;min-height:125px;background:#091322;border:1px solid #34435b;border-radius:10px;color:white;padding:14px;resize:vertical}
+input[type=file]{width:100%;background:#091322;padding:13px;border:1px dashed #566580;border-radius:10px;color:#cbd5e1}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field select{width:100%;margin-top:8px}
+.primary{width:100%;background:linear-gradient(100deg,#7656ed,#a34ed5);color:white;border:0;border-radius:11px;padding:16px;font-weight:bold;margin-top:20px}
+.secondary{background:#202d43;color:white;border:1px solid #394a65;padding:12px;border-radius:9px}
+.preview{margin-top:15px;text-align:center}
+.preview img,.preview video{max-width:100%;max-height:300px;border-radius:12px}
+.notice{background:#19283d;border-left:3px solid #9d8cff;padding:13px;border-radius:7px;color:#c6d2e7;font-size:13px;line-height:1.6;margin-top:15px}
+.item{background:#0d1727;padding:13px;border-radius:10px;margin:10px 0;color:#cbd5e1}
+.hidden{display:none}
+footer{text-align:center;color:#78869c;padding:30px;font-size:12px}
+@media(max-width:500px){main{padding:14px}.row{grid-template-columns:1fr}h1{font-size:23px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">✦ <span>MY AI VIDEO STUDIO</span></div>
+ <select id="language" onchange="changeLanguage()">
+  <option value="en">English</option>
+  <option value="fr">Français</option>
+  <option value="ar">العربية</option>
+ </select>
+</header>
+
+<main>
+ <h1 id="welcome">Create Something Amazing</h1>
+ <p class="subtitle" id="subtitle">Your personal AI-powered video creation studio.</p>
+
+ <div class="tabs">
+  <button class="active" onclick="showTab('text',this)" id="tabText">Text to Video</button>
+  <button onclick="showTab('image',this)" id="tabImage">Image to Video</button>
+  <button onclick="showTab('library',this)" id="tabLibrary">My Library</button>
+ </div>
+
+ <section id="text" class="workspace">
+  <div class="panel">
+   <h3 id="textTitle">🎬 Create a video from text</h3>
+   <label id="promptLabel">Describe your video</label>
+   <textarea id="textPrompt" placeholder="Describe the video you want to create..."></textarea>
+   <div class="row">
+    <div class="field">
+     <label id="durationLabel">Duration</label>
+     <select id="duration">
+      <option value="5">5 seconds</option>
+      <option value="10">10 seconds</option>
+      <option value="15">15 seconds</option>
+      <option value="30">30 seconds</option>
+     </select>
+    </div>
+    <div class="field">
+     <label id="ratioLabel">Aspect ratio</label>
+     <select id="ratio">
+      <option>9:16 - TikTok / Reels</option>
+      <option>16:9 - YouTube</option>
+      <option>1:1 - Square</option>
+     </select>
+    </div>
+   </div>
+   <div class="field">
+    <label id="styleLabel">Video style</label>
+    <select id="style">
+     <option>Cinematic</option>
+     <option>Realistic</option>
+     <option>Documentary</option>
+     <option>Animation</option>
+     <option>3D</option>
+     <option>Commercial</option>
+    </select>
+   </div>
+   <button class="primary" onclick="generate('text')" id="generateText">✨ Generate AI Video</button>
+  </div>
+ </section>
+
+ <section id="image" class="workspace hidden">
+  <div class="panel">
+   <h3 id="imageTitle">🖼️ Animate an image</h3>
+   <label id="uploadLabel">Choose an image</label>
+   <input type="file" id="imageFile" accept="image/*" onchange="previewFile(this,'imagePreview')">
+   <div class="preview" id="imagePreview"></div>
+   <label id="motionLabel">Describe the movement</label>
+   <textarea id="imagePrompt" placeholder="Make the camera move slowly..."></textarea>
+   <button class="primary" onclick="generate('image')" id="generateImage">✨ Animate Image</button>
+  </div>
+ </section>
+
+ <section id="library" class="workspace hidden">
+  <div class="panel">
+   <h3 id="libraryTitle">📁 My Video Library</h3>
+   <p class="subtitle" id="librarySubtitle">Your saved projects and uploaded videos.</p>
+   <input type="file" id="videoFile" accept="video/*" onchange="previewFile(this,'videoPreview')">
+   <div class="preview" id="videoPreview"></div>
+   <button class="secondary" onclick="saveProject()" id="saveButton">Save to Library</button>
+   <div id="projects"></div>
+  </div>
+ </section>
+
+ <div class="notice" id="notice">
+  <b>Studio status:</b> Your workspace is ready. AI video generation will become available after we connect a secure AI generation service. Your API keys must never be placed in this HTML file.
+ </div>
+</main>
+
+<footer>MY AI VIDEO STUDIO © 2026 · Version 1.0</footer>
+
+<script>
+let selectedFile = null;
+let savedProjects = JSON.parse(localStorage.getItem('studioProjects') || '[]');
+
+function showTab(name,button){
+ document.querySelectorAll('.workspace').forEach(x=>x.classList.add('hidden'));
+ document.getElementById(name).classList.remove('hidden');
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+ button.classList.add('active');
+ if(name==='library') renderProjects();
+}
+
+function previewFile(input,target){
+ const file=input.files[0];
+ if(!file)return;
+ selectedFile=file;
+ const url=URL.createObjectURL(file);
+ const container=document.getElementById(target);
+ container.innerHTML='';
+ const element=document.createElement(file.type.startsWith('video/')?'video':'img');
+ element.src=url;
+ if(element.tagName==='VIDEO')element.controls=true;
+ container.appendChild(element);
+}
+
+function generate(type){
+ const prompt=document.getElementById(type==='text'?'textPrompt':'imagePrompt').value.trim();
+ if(!prompt){
+  alert('Please describe the video you want to create.');
+  return;
+ }
+ alert('Your project is ready for the AI generation service. We are building the secure generation backend next. No video has been generated yet.');
+}
+
+function saveProject(){
+ if(!selectedFile){
+  alert('Please select a video first.');
+  return;
+ }
+ if(!selectedFile.type.startsWith('video/')){
+  alert('Please select a video file.');
+  return;
+ }
+ savedProjects.unshift({
+  name:selectedFile.name,
+  size:(selectedFile.size/1024/1024).toFixed(2)+' MB',
+  date:new Date().toLocaleDateString()
+ });
+ localStorage.setItem('studioProjects',JSON.stringify(savedProjects));
+ renderProjects();
+ alert('Project saved in your local library.');
+}
+
+function renderProjects(){
+ const container=document.getElementById('projects');
+ container.innerHTML='';
+ if(!savedProjects.length){
+  container.innerHTML='<p class="subtitle">No saved projects yet.</p>';
+  return;
+ }
+ savedProjects.forEach((p,i)=>{
+  const item=document.createElement('div');
+  item.className='item';
+  const name=document.createElement('b');
+  name.textContent='🎬 '+p.name;
+  const info=document.createElement('p');
+  info.textContent=p.size+' · '+p.date;
+  const remove=document.createElement('button');
+  remove.className='secondary';
+  remove.textContent='Remove';
+  remove.onclick=()=>{
+   savedProjects.splice(i,1);
+   localStorage.setItem('studioProjects',JSON.stringify(savedProjects));
+   renderProjects();
+  };
+  item.append(name,info,remove);
+  container.appendChild(item);
+ });
+}
+
+const translations={
+ en:{
+ welcome:'Create Something Amazing',subtitle:'Your personal AI-powered video creation studio.',
+ text:'Text to Video',image:'Image to Video',library:'My Library',
+ textTitle:'🎬 Create a video from text',prompt:'Describe your video',
+ duration:'Duration',ratio:'Aspect ratio',style:'Video style',
+ generate:'✨ Generate AI Video',imageTitle:'🖼️ Animate an image',
+ upload:'Choose an image',motion:'Describe the movement',
+ animate:'✨ Animate Image',libraryTitle:'📁 My Video Library',
+ librarySubtitle:'Your saved projects and uploaded videos.',
+ save:'Save to Library'
+ },
+ fr:{
+ welcome:'Créez quelque chose d’extraordinaire',subtitle:'Votre studio personnel de création vidéo par IA.',
+ text:'Texte en vidéo',image:'Image en vidéo',library:'Ma bibliothèque',
+ textTitle:'🎬 Créer une vidéo à partir du texte',prompt:'Décrivez votre vidéo',
+ duration:'Durée',ratio:'Format',style:'Style vidéo',
+ generate:'✨ Générer une vidéo IA',imageTitle:'🖼️ Animer une image',
+ upload:'Choisir une image',motion:'Décrivez le mouvement',
+ animate:'✨ Animer l’image',libraryTitle:'📁 Ma bibliothèque vidéo',
+ librarySubtitle:'Vos projets et vidéos enregistrés.',
+ save:'Enregistrer dans la bibliothèque'
+ },
+ ar:{
+ welcome:'أنشئ شيئاً مذهلاً',subtitle:'استوديوك الشخصي لإنشاء الفيديو بالذكاء الاصطناعي.',
+ text:'نص إلى فيديو',image:'صورة إلى فيديو',library:'مكتبتي',
+ textTitle:'🎬 إنشاء فيديو من النص',prompt:'صف الفيديو الذي تريد إنشاءه',
+ duration:'المدة',ratio:'نسبة العرض',style:'أسلوب الفيديو',
+ generate:'✨ إنشاء فيديو بالذكاء الاصطناعي',imageTitle:'🖼️ تحريك صورة',
+ upload:'اختر صورة',motion:'صف الحركة المطلوبة',
+ animate:'✨ تحريك الصورة',libraryTitle:'📁 مكتبة الفيديو',
+ librarySubtitle:'مشاريعك ومقاطع الفيديو المحفوظة.',
+ save:'حفظ في المكتبة'
+ }
+};
+
+function changeLanguage(){
+ const lang=document.getElementById('language').value;
+ const t=translations[lang];
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+ const ids={
+ welcome:'welcome',subtitle:'subtitle',text:'tabText',
+ image:'tabImage',library:'tabLibrary',textTitle:'textTitle',
+ prompt:'promptLabel',duration:'durationLabel',ratio:'ratioLabel',
+ style:'styleLabel',generate:'generateText',
+ imageTitle:'imageTitle',upload:'uploadLabel',
+ motion:'motionLabel',animate:'generateImage',
+ libraryTitle:'libraryTitle',librarySubtitle:'librarySubtitle',
+ save:'saveButton'
+ };
+ Object.keys(ids).forEach(key=>{
+  document.getElementById(ids[key]).textContent=t[key];
+ });
+}
+
+renderProjects();
+</script>
+</body>
+</html>
